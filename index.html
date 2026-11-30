@@ -406,6 +406,7 @@ async function loadEntries() {
     .select("*")
     .order("created_at", { ascending: false });
 
+
   if (error) {
     console.error(error);
     document.getElementById("feed").innerHTML =
@@ -413,14 +414,11 @@ async function loadEntries() {
     return;
   }
 
-  if (error) {
-    console.error(error);
-    message.textContent =
-      "DATABASE ERROR: " + error.message +
-      (error.details ? " | " + error.details : "") +
-      (error.hint ? " | " + error.hint : "");
-    return;
+  entries = data || [];
+  renderApp();
 }
+
+
 
 document.getElementById("activityForm").addEventListener("submit", async function(event) {
   event.preventDefault();
