@@ -413,8 +413,13 @@ async function loadEntries() {
     return;
   }
 
-  entries = data || [];
-  renderApp();
+  if (error) {
+    console.error(error);
+    message.textContent =
+      "DATABASE ERROR: " + error.message +
+      (error.details ? " | " + error.details : "") +
+      (error.hint ? " | " + error.hint : "");
+    return;
 }
 
 document.getElementById("activityForm").addEventListener("submit", async function(event) {
