@@ -470,7 +470,7 @@ document.getElementById("activityForm").addEventListener("submit", async functio
 
   if (error) {
     console.error(error);
-    message.textContent = "Something went wrong. Please try again.";
+    message.textContent = "DATABASE ERROR: " + error.message + (error.details ? " | " + error.details : "") + (error.hint ? " | " + error.hint : "");
     return;
   }
 
