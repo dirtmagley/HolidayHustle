@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branden Scheel Racing - Holiday Hustle</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--teal:#16d9e2;--bg:#05090c;--panel:#101c20;--muted:#a8c0c7;--white:#f7ffff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 90% 15%,#063d49,transparent 35%),#05090c;color:var(--white);font-family:Arial,sans-serif}
+main{max-width:1000px;margin:auto;padding:14px}
+header{text-align:center;padding:22px 8px;background:linear-gradient(135deg,#020708,#102328);border:1px solid #176a70;border-radius:16px}
+.brand{color:var(--teal);font-size:22px;font-weight:900;letter-spacing:5px}
+.brand small{display:block;font-size:12px}
+h1{font-size:clamp(34px,8vw,65px);font-style:italic;line-height:1;margin:12px 0}
+h1 span{color:var(--teal)}
+.tagline{font-size:12px;letter-spacing:2px}
+.panel{background:linear-gradient(145deg,#14252b,#071014);border:1px solid #1acbd8;border-radius:15px;padding:16px;margin:12px 0}
+.hero{display:grid;grid-template-columns:1fr 210px;gap:12px;align-items:center}
+.section-title,h2{color:var(--teal);font-weight:900;letter-spacing:1px}
+.big{font-size:clamp(38px,8vw,62px);font-weight:900;margin:10px 0}
+.sub{font-size:13px;color:var(--muted)}
+.track{height:13px;background:#263c43;border-radius:20px;overflow:hidden;margin:14px 0}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#009ba9,#20f3ed);transition:width .8s}
+.tree-wrap{display:flex;justify-content:center;align-items:center;min-height:250px}
+.tree{width:100%;max-width:220px}
+.bulb{fill:#173a3d;stroke:#27646a;transition:all .5s}
+.bulb.on{fill:#18eff0;filter:drop-shadow(0 0 6px #00f4ff)}
+.star{fill:#26373b;stroke:#6c9698;transition:all 1s}
+.star.on{fill:#fff5a8;stroke:white;filter:drop-shadow(0 0 10px white) drop-shadow(0 0 22px gold)}
+.caption{text-align:center;color:var(--teal);font-size:11px;letter-spacing:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{text-align:center;padding:13px 3px}
+.stat span{font-size:10px;color:var(--teal);font-weight:bold}
+.stat strong{display:block;font-size:clamp(21px,5vw,32px);margin-top:5px}
+button{border:0;border-radius:9px;padding:14px;background:linear-gradient(90deg,#00aeba,#3af4ee);color:#001014;font-weight:900;cursor:pointer}
+.primary{width:100%;font-size:18px;margin:12px 0}
+label{display:block;font-size:12px;color:var(--muted);font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #31535a;background:#071116;color:white;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h2{font-size:18px;margin:0 0 12px}
+.item{padding:12px 2px;border-bottom:1px solid #254047;display:flex;justify-content:space-between;gap:8px}
+.item:last-child{border:0}
+.muted{font-size:12px;color:var(--muted);margin-top:4px}
+.minutes{color:var(--teal);font-weight:bold;white-space:nowrap}
+.person{padding:12px;background:#0b171c;border:1px solid #213c43;border-radius:9px;margin:8px 0}
+.personline{display:flex;justify-content:space-between;gap:8px;font-weight:bold}
+.personline span:last-child{color:var(--teal)}
+.mini{height:7px;background:#263c43;border-radius:8px;margin-top:8px;overflow:hidden}
+.mini div{height:100%;background:var(--teal)}
+.message{font-size:13px;margin-top:10px;color:var(--teal)}
+.error{color:#ff9d9d}
+.view{display:none}
+.view.active{display:block}
+.tabs{display:flex;justify-content:space-around;position:sticky;bottom:0;background:#071014;padding:10px 0;border-top:1px solid #176a70}
+.tabs button{background:transparent;color:#b8d1d5;font-size:12px;padding:8px}
+.tabs button.active{color:var(--teal)}
+footer{text-align:center;color:#76999d;font-size:11px;letter-spacing:2px;padding:20px}
+@media(max-width:600px){main{padding:8px}.hero{grid-template-columns:1fr 135px}.tree-wrap{min-height:190px}.tree{max-width:145px}.grid{grid-template-columns:1fr}.panel{padding:12px}}
+@media(max-width:370px){.hero{grid-template-columns:1fr 110px}.tree{max-width:120px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><small>BRANDEN SCHEEL</small>RACING</div>
+ <h1>24-HOUR<br><span>HOLIDAY HUSTLE</span></h1>
+ <div class="tagline">31 DAYS. ONE TEAM. 24 HOURS EACH.</div>
+</header>
+
+<section class="hero">
+ <div class="panel">
+  <div class="section-title">OUR COMMUNITY GOAL</div>
+  <div class="big" id="percent">0%</div>
+  <div class="sub">TEAM PROGRESS</div>
+  <div class="track"><div class="fill" id="groupBar"></div></div>
+  <div class="big" style="font-size:25px" id="hours">0 / 1,800</div>
+  <div class="sub">TEAM HOURS COMPLETED</div>
+  <div class="message" id="goalMessage">Every minute moves the team forward!</div>
+ </div>
+ <div class="panel">
+  <div class="tree-wrap">
+   <svg class="tree" viewBox="0 0 220 290">
+    <path d="M110 48 L72 105 L88 105 L48 160 L72 160 L27 220 L193 220 L148 160 L172 160 L132 105 L148 105 Z" fill="#07544d" stroke="#18bfc0" stroke-width="2"/>
+    <path d="M110 220 L110 263 L131 263 L131 220" fill="#71472c"/>
+    <path id="star" class="star" d="M110 2 L117 20 L137 20 L121 33 L127 52 L110 40 L93 52 L99 33 L83 20 L103 20 Z"/>
+    <g id="treeLights">
+     <circle class="bulb" cx="110" cy="68" r="4"/>
+     <circle class="bulb" cx="94" cy="103" r="4"/>
+     <circle class="bulb" cx="128" cy="104" r="4"/>
+     <circle class="bulb" cx="75" cy="139" r="4"/>
+     <circle class="bulb" cx="109" cy="135" r="4"/>
+     <circle class="bulb" cx="145" cy="139" r="4"/>
+     <circle class="bulb" cx="56" cy="179" r="4"/>
+     <circle class="bulb" cx="87" cy="174" r="4"/>
+     <circle class="bulb" cx="120" cy="180" r="4"/>
+     <circle class="bulb" cx="158" cy="179" r="4"/>
+     <circle class="bulb" cx="42" cy="207" r="4"/>
+     <circle class="bulb" cx="76" cy="205" r="4"/>
+     <circle class="bulb" cx="110" cy="207" r="4"/>
+     <circle class="bulb" cx="145" cy="205" r="4"/>
+     <circle class="bulb" cx="178" cy="207" r="4"/>
+    </g>
+   </svg>
+  </div>
+  <div class="caption" id="treeCaption">LET'S LIGHT THE TREE!</div>
+ </div>
+</section>
+
+<section class="stats">
+ <div class="panel stat"><span>TEAM HOURS</span><strong id="statHours">0</strong></div>
+ <div class="panel stat"><span>TEAM MEMBERS</span><strong id="statPeople">0</strong></div>
+ <div class="panel stat"><span>CHALLENGE ENDS</span><strong>DEC 31</strong></div>
+</section>
+
+<button class="primary" onclick="showView('log')">＋ LOG YOUR ACTIVITY</button>
+
+  
+<section id="home" class="view active">
+ <div class="panel">
+  <h2>📣 RECENT TEAM ACTIVITY</h2>
+  <div id="feed"><div class="muted">Loading activity...</div></div>
+ </div>
+</section>
+
+<section id="log" class="view">
+ <div class="panel">
+  <h2>＋ LOG YOUR ACTIVITY</h2>
+  <form id="activityForm">
+   <label for="participant">YOUR NAME</label>
+   <input id="participant" maxlength="60" required placeholder="Enter your name">
+
+   <div class="grid">
+    <div>
+     <label for="activity">ACTIVITY</label>
+     <select id="activity" required>
+      <option value="Swim">🏊 Swim</option>
+      <option value="Bike">🚴 Bike</option>
+      <option value="Run">🏃 Run</option>
+      <option value="Walk / Hike">🥾 Walk / Hike</option>
+      <option value="Strength">🏋️ Strength</option>
+      <option value="Yoga / Pilates">🧘 Yoga / Pilates</option>
+      <option value="Mobility / Active Recovery">🧎 Mobility / Active Recovery</option>
+      <option value="Other qualifying movement">⭐ Other qualifying movement</option>
+     </select>
+    </div>
+
+    <div>
+     <label for="activityDate">ACTIVITY DATE</label>
+     <input type="date" id="activityDate" min="2026-12-01" max="2026-12-31" value="2026-12-01" required>
+    </div>
+   </div>
+
+   <label for="minutes">MINUTES COMPLETED</label>
+   <input type="number" id="minutes" min="1" max="1440" step="1" placeholder="Example: 45" required>
+
+   <button class="primary" id="submitButton" type="submit">SUBMIT MY ACTIVITY →</button>
+   <div id="formMessage" class="message"></div>
+  </form>
+ </div>
+</section>
+
+<section id="team" class="view">
+ <div class="panel">
+  <h2>🏁 OUR TEAM</h2>
+  <p class="sub">Everyone's progress toward their individual 24-hour goal. No rankings — one team!</p>
+  <div id="people"><div class="muted">Loading participants...</div></div>
+ </div>
+</section>
+
+<section id="milestones" class="view">
+ <div class="panel">
+  <h2>⭐ TEAM MILESTONES</h2>
+  <div id="milestoneList"></div>
+ </div>
+</section>
+
+<section id="rules" class="view">
+ <div class="panel">
+  <h2>📋 CHALLENGE RULES</h2>
+  <div class="item">December 1–31, 2026</div>
+  <div class="item">Individual goal: 24 hours (1,440 minutes)</div>
+  <div class="item">One qualifying activity minute equals one team minute.</div>
+  <div class="item">Swimming, biking, running, walking, strength, yoga, Pilates, mobility, and intentional active recovery count.</div>
+  <div class="item">Everyday chores, shopping, passive rest, sauna-only time, and massage-only time do not count.</div>
+  <div class="item">No daily minimum. Rest days are encouraged.</div>
+  <div class="item">No individual rankings or penalties for missed days.</div>
+  <div class="item">Be honest when reporting activity.</div>
+ </div>
+</section>
+
+<nav class="tabs">
+ <button class="active" onclick="showView('home',this)">HOME</button>
+ <button onclick="showView('team',this)">OUR TEAM</button>
+ <button onclick="showView('milestones',this)">MILESTONES</button>
+ <button onclick="showView('rules',this)">RULES</button>
+</nav>
+
+<footer>
+ BRANDEN SCHEEL RACING<br>
+ 24-HOUR HOLIDAY HUSTLE · DECEMBER 2026<br>
+ EVERY MINUTE MOVES THE TEAM FORWARD
+</footer>
+
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://cszrhdgwjgkbzpruwvgb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7KsnVo8uEXAbCbA_RBcUJQ_YIJImTra";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const GROUP_GOAL_MINUTES = 108000;
+const INDIVIDUAL_GOAL_MINUTES = 1440;
+
+const allowedActivities = [
+  "Swim",
+  "Bike",
+  "Run",
+  "Walk / Hike",
+  "Strength",
+  "Yoga / Pilates",
+  "Mobility / Active Recovery",
+  "Other qualifying movement"
+];
+
+let entries = [];
+
+function showView(viewName, button) {
+  document.querySelectorAll(".view").forEach(view => {
+    view.classList.remove("active");
+  });
+
+  const selectedView = document.getElementById(viewName);
+  if (selectedView) selectedView.classList.add("active");
+
+  document.querySelectorAll(".tabs button").forEach(tab => {
+    tab.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  } else {
+    const matchingTab = [...document.querySelectorAll(".tabs button")]
+      .find(tab => tab.getAttribute("onclick")?.includes("'" + viewName + "'"));
+    if (matchingTab) matchingTab.classList.add("active");
+  }
+}
+
+function formatHours(minutes) {
+  return (minutes / 60).toFixed(1);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+function renderApp() {
+  const totalMinutes = entries.reduce((sum, entry) => {
+    return sum + Number(entry.minutes || 0);
+  }, 0);
+
+  const percentage = Math.min(100, (totalMinutes / GROUP_GOAL_MINUTES) * 100);
+
+  document.getElementById("percent").textContent =
+    Math.floor(percentage) + "%";
+
+  document.getElementById("groupBar").style.width =
+    percentage + "%";
+
+  document.getElementById("hours").textContent =
+    formatHours(totalMinutes);
+
+  document.getElementById("statHours").textContent =
+    formatHours(totalMinutes);
+
+  const participants = new Set(entries.map(entry =>
+    entry.participant.trim().toLowerCase()
+  ));
+
+  document.getElementById("statPeople").textContent =
+    participants.size;
+
+  const remaining = Math.max(0, GROUP_GOAL_MINUTES - totalMinutes);
+
+  document.getElementById("goalMessage").textContent =
+    totalMinutes >= GROUP_GOAL_MINUTES
+      ? "WE DID IT! THE TEAM GOAL IS COMPLETE!"
+      : formatHours(remaining) + " HOURS LEFT TO REACH OUR TEAM GOAL!";
+
+  renderTree(percentage);
+  renderFeed();
+  renderPeople();
+  renderMilestones(percentage);
+}
+
+function renderTree(percentage) {
+  const bulbs = [...document.querySelectorAll(".bulb")];
+  const litCount = Math.round((percentage / 100) * bulbs.length);
+
+  bulbs.forEach((bulb, index) => {
+    bulb.classList.toggle("on", index < litCount);
+  });
+
+  const star = document.getElementById("star");
+  if (star) {
+    star.classList.toggle("on", percentage >= 100);
+  }
+
+  const caption = document.getElementById("treeCaption");
+  if (caption) {
+    caption.textContent = percentage >= 100
+      ? "THE TEAM HAS LIT THE TREE!"
+      : "EVERY MINUTE LIGHTS ANOTHER BRANCH!";
+  }
+}
+
+function renderFeed() {
+  const feed = document.getElementById("feed");
+
+  const sorted = [...entries].sort((a, b) => {
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+
+  if (!sorted.length) {
+    feed.innerHTML = '<div class="muted">No activity yet. Be the first to move the team forward!</div>';
+    return;
+  }
+
+  feed.innerHTML = sorted.map(entry => `
+    <div class="item">
+      <strong>${escapeHTML(entry.participant)}</strong>
+      <span> logged ${Number(entry.minutes)} minutes of </span>
+      <strong>${escapeHTML(entry.activity)}</strong>
+      <div class="muted">${escapeHTML(entry.activity_date)}</div>
+    </div>
+  `).join("");
+}
+
+function renderPeople() {
+  const peopleBox = document.getElementById("people");
+
+  const totals = {};
+
+  entries.forEach(entry => {
+    const name = entry.participant.trim();
+    if (!totals[name]) totals[name] = 0;
+    totals[name] += Number(entry.minutes);
+  });
+
+  const names = Object.keys(totals).sort((a, b) => a.localeCompare(b));
+
+  if (!names.length) {
+    peopleBox.innerHTML = '<div class="muted">Participants will appear here when they log activity.</div>';
+    return;
+  }
+
+  peopleBox.innerHTML = names.map(name => {
+    const minutes = totals[name];
+    const progress = Math.min(100, (minutes / INDIVIDUAL_GOAL_MINUTES) * 100);
+
+    return `
+      <div class="item">
+        <strong>${escapeHTML(name)}</strong>
+        <div>${formatHours(minutes)} / 24 hours</div>
+        <div class="bar">
+          <div class="fill" style="width:${progress}%"></div>
+        </div>
+        <div class="muted">${Math.floor(progress)}% complete</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderMilestones(percentage) {
+  const milestones = [
+    { value: 25, label: "25% — FIRST SPARK" },
+    { value: 50, label: "50% — HALF WAY THERE" },
+    { value: 75, label: "75% — LIGHTING UP THE TREE" },
+    { value: 100, label: "100% — HOLIDAY HUSTLE COMPLETE!" }
+  ];
+
+  document.getElementById("milestoneList").innerHTML =
+    milestones.map(milestone => `
+      <div class="item">
+        ${percentage >= milestone.value ? "⭐" : "☆"}
+        <strong>${milestone.label}</strong>
+        <div class="muted">
+          ${percentage >= milestone.value ? "UNLOCKED!" : "KEEP MOVING TOWARD THIS MILESTONE"}
+        </div>
+      </div>
+    `).join("");
+}
+
+async function loadEntries() {
+  const { data, error } = await db
+    .from("holiday_hustle_entries")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    document.getElementById("feed").innerHTML =
+      '<div class="muted">Could not load activity. Please refresh the page.</div>';
+    return;
+  }
+
+  entries = data || [];
+  renderApp();
+}
+
+document.getElementById("activityForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const participant = document.getElementById("participant").value.trim();
+  const activity = document.getElementById("activity").value;
+  const activityDate = document.getElementById("activityDate").value;
+  const minutes = Number(document.getElementById("minutes").value);
+
+  const message = document.getElementById("formMessage");
+  const submitButton = document.getElementById("submitButton");
+
+  message.textContent = "";
+
+  if (!participant || participant.length > 60) {
+    message.textContent = "Please enter a valid name.";
+    return;
+  }
+
+  if (!allowedActivities.includes(activity)) {
+    message.textContent = "Please choose a valid activity.";
+    return;
+  }
+
+  if (!/^2026-12-(0[1-9]|[12][0-9]|3[01])$/.test(activityDate)) {
+    message.textContent = "Please choose a date in December 2026.";
+    return;
+  }
+
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+    message.textContent = "Please enter between 1 and 1,440 minutes.";
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "SUBMITTING...";
+
+  const { error } = await db
+    .from("holiday_hustle_entries")
+    .insert([{
+      participant,
+      activity,
+      activity_date: activityDate,
+      minutes
+    }]);
+
+  submitButton.disabled = false;
+  submitButton.textContent = "SUBMIT MY ACTIVITY →";
+
+  if (error) {
+    console.error(error);
+    message.textContent = "Something went wrong. Please try again.";
+    return;
+  }
+
+  message.textContent = "🎉 Activity added! Great work moving the team forward!";
+  document.getElementById("minutes").value = "";
+
+  await loadEntries();
+});
+
+loadEntries();
+
+db
+  .channel("holiday-hustle-live")
+  .on("postgres_changes", {
+    event: "*",
+    schema: "public",
+    table: "holiday_hustle_entries"
+  }, () => {
+    loadEntries();
+  })
+  .subscribe();
+</script>
+
+</main>
+</body>
+</html>
